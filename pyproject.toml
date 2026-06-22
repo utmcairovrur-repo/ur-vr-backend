@@ -1,0 +1,13 @@
+[project]
+name = "pc-ur3e-controller"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "numpy>=2.4.6",
+    "pymodbus>=3.13.0",
+    "scipy>=1.17.1",
+    "ur-rtde>=1.6.3",
+    "websockets>=16.0",
+]
