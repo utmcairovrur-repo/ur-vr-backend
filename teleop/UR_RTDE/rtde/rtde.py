@@ -10,10 +10,18 @@ logger = logging.getLogger(__name__)
 
 
 class RTDE:
-    def __init__(self, robot_ip: str = "192.168.1.102"):
-        logger.info("RTDE: connecting to robot at %s", robot_ip)
-        self.rtde_c = rtde_control.RTDEControlInterface(robot_ip)
-        self.rtde_r = rtde_receive.RTDEReceiveInterface(robot_ip)
+    def __init__(
+        self,
+        robot_ip: str = "192.168.1.102",
+        frequency: float = 125.0,
+    ):
+        logger.info(
+            "RTDE: connecting to robot at %s frequency=%.1f Hz",
+            robot_ip,
+            frequency,
+        )
+        self.rtde_c = rtde_control.RTDEControlInterface(robot_ip, frequency)
+        self.rtde_r = rtde_receive.RTDEReceiveInterface(robot_ip, frequency)
         logger.info("RTDE: connected (control + receive interfaces ready)")
 
     SAFETY_MODE_NAMES = {

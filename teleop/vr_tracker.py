@@ -142,24 +142,30 @@ class VRTracker:
             cycle += 1
 
     def resume(self, input_anchor):
-        # The receive interface can die silently (EOF) while rtde_c stays up;
-        # getActualTCPPose() then returns stale cached values and we would
-        # anchor the robot to an old pose. Verify/reconnect before reading.
-        if not self.rtde.rtde_r.isConnected():
-            logger.warning("resume: RTDE receive interface disconnected — reconnecting")
-            try:
-                self.rtde.rtde_r.reconnect()
-            except Exception as exc:
-                logger.error("resume: rtde_r reconnect raised: %s", exc)
-            if not self.rtde.rtde_r.isConnected():
-                logger.error("resume: rtde_r reconnect failed — staying paused")
-                return
-
-        if not self.rtde.rtde_c.isProgramRunning():
-            logger.info("resume: RTDE script not running — reuploading")
-            self.rtde.rtde_c.reuploadScript()
-
+        # rtde_c/rtde_r are not thread-safe (see class docstring above) — the
+        # servo thread touches them every cycle under self._lock, so this
+        # reconnect-and-read sequence must hold the same lock for its
+        # duration or it races the servo thread's isConnected() probes,
+        # which corrupts the interface's internal state and leaves
+        # self.connected stuck False even after a successful reconnect.
         with self._lock:
+            # The receive interface can die silently (EOF) while rtde_c stays
+            # up; getActualTCPPose() then returns stale cached values and we
+            # would anchor the robot to an old pose. Verify/reconnect first.
+            if not self.rtde.rtde_r.isConnected():
+                logger.warning("resume: RTDE receive interface disconnected — reconnecting")
+                try:
+                    self.rtde.rtde_r.reconnect()
+                except Exception as exc:
+                    logger.error("resume: rtde_r reconnect raised: %s", exc)
+                if not self.rtde.rtde_r.isConnected():
+                    logger.error("resume: rtde_r reconnect failed — staying paused")
+                    return
+
+            if not self.rtde.rtde_c.isProgramRunning():
+                logger.info("resume: RTDE script not running — reuploading")
+                self.rtde.rtde_c.reuploadScript()
+
             self.input_anchor = np.array(input_anchor)
             tool_anchor_raw = self.rtde.get_tool_pose()
             self.tool_anchor = np.zeros(7)

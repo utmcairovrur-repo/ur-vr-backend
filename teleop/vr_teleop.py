@@ -14,7 +14,7 @@ from primary_monitor import PrimaryMonitor
 
 logger = logging.getLogger(__name__)
 
-DEBUG_LOGGING = True  # Set True for per-sample debug logs (adds latency in hot path)
+DEBUG_LOGGING = False  # Set True for per-sample debug logs (adds latency in hot path)
 
 HOME_JOINTS = [0.0, -1.5708, -1.5708, -1.5708, 1.5708, 0.0]
 UR_ROBOT_HOST = "192.168.0.222"
